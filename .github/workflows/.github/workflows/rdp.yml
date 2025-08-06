@@ -1,0 +1,14 @@
+name: Free RDP
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - name: Setup RDP
+      run: |
+        Set-LocalUser -Name "runneradmin" -Password (ConvertTo-SecureString "Password@123" -AsPlainText -Force)
+        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+        Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0
+        Invoke-WebRequest https://raw.githubusercontent.com/aykhan026/RDP/main/ngrok.exe -OutFile ngrok.exe
+        .\ngrok.exe authtoken ngrok 305HxaCaeXDqvZwMeQgZA1lt2Um_6UZTwwNutxg5j9KtoeK1o
+        .\ngrok.exe tcp 3389
